@@ -7,8 +7,8 @@
 
 FROM node:22-bookworm-slim AS cli-build
 WORKDIR /cli
-COPY tutorial-cli/package.json ./
-RUN npm install --no-audit --no-fund
+COPY tutorial-cli/package.json tutorial-cli/package-lock.json ./
+RUN npm ci --no-audit --no-fund
 COPY tutorial-cli/tsconfig.json tutorial-cli/tsconfig.build.json ./
 COPY tutorial-cli/src ./src
 RUN npm run build && npm prune --omit=dev
@@ -56,18 +56,18 @@ USER node
 RUN mkdir -p /opt/modules/build/server /opt/modules/build/client /opt/modules/style/client /opt/modules/unit
 
 # Dependencies for the "build" module (installed once, linked into /workspace at start).
-COPY --chown=node:node project-template/build/server/package.json /opt/modules/build/server/package.json
-COPY --chown=node:node project-template/build/client/package.json /opt/modules/build/client/package.json
-RUN cd /opt/modules/build/server && npm install --no-audit --no-fund \
- && cd /opt/modules/build/client && npm install --no-audit --no-fund
+COPY --chown=node:node project-template/build/server/package.json project-template/build/server/package-lock.json /opt/modules/build/server/
+COPY --chown=node:node project-template/build/client/package.json project-template/build/client/package-lock.json /opt/modules/build/client/
+RUN cd /opt/modules/build/server && npm ci --no-audit --no-fund \
+ && cd /opt/modules/build/client && npm ci --no-audit --no-fund
 
 # Dependencies for the "style" module (Tailwind is installed here; the learner wires it up).
-COPY --chown=node:node project-template/style/client/package.json /opt/modules/style/client/package.json
-RUN cd /opt/modules/style/client && npm install --no-audit --no-fund
+COPY --chown=node:node project-template/style/client/package.json project-template/style/client/package-lock.json /opt/modules/style/client/
+RUN cd /opt/modules/style/client && npm ci --no-audit --no-fund
 
 # Dependencies for the "unit" module (Vitest and Testing Library; the learner writes only tests).
-COPY --chown=node:node project-template/unit/package.json /opt/modules/unit/package.json
-RUN cd /opt/modules/unit && npm install --no-audit --no-fund
+COPY --chown=node:node project-template/unit/package.json project-template/unit/package-lock.json /opt/modules/unit/
+RUN cd /opt/modules/unit && npm ci --no-audit --no-fund
 
 COPY --chown=node:node project-template/build /opt/templates/build
 COPY --chown=node:node project-template/style /opt/templates/style
